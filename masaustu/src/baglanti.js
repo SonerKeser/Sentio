@@ -63,6 +63,11 @@ async function bulunanlariGoster() {
   if (hata) $('hata').textContent = hata;
 
   for (const d of document.querySelectorAll('.rol button')) d.addEventListener('click', () => rolSec(d.dataset.rol));
+  // Herkese açık deneme sunucusu: öğretmen panelinde "Deneme hesabıyla gir" ile geçici bir hesap açılır.
+  $('deneme').addEventListener('click', () => {
+    $('adres').value = 'sentio.vowtech.com.tr';
+    baglan('https://sentio.vowtech.com.tr');
+  });
   $('form').addEventListener('submit', (e) => {
     e.preventDefault();
     baglan($('adres').value);

@@ -61,7 +61,7 @@ Tarayıcılar kamerayı yalnızca **https** ya da `localhost` üzerinde açar. S
   ```
 
   `GenelAdres` ayarına https adresini yazın ki davet karekodu doğru adresi göstersin.
-- **Ters vekil:** Caddy ya da nginx ile https sonlandırın; WebSocket yükseltmesine izin verin. `GenelAdres` ayarına dış adresi yazın ki karekod doğru adresi göstersin.
+- **Ters vekil:** Caddy ya da nginx ile https sonlandırın; WebSocket yükseltmesine izin verin. `GenelAdres` ayarına dış adresi yazın ki karekod doğru adresi göstersin. Sentio aynı makinedeki vekilin `X-Forwarded-For` ve `X-Forwarded-Proto` başlıklarını okur: hız sınırları gerçek istemci adresine göre işler, çerezler güvenli bayrağı alır. Sunucuyu yalnız vekilin erişebileceği adreste dinletin (ör. `Urls=http://127.0.0.1:5757`). Vekilde bir güvenlik duvarı (WAF) varsa GET ve POST'un yanında PUT ve DELETE yöntemlerine de izin verin.
 
 ## 4. Ayarlar (`appsettings.json`)
 
@@ -74,8 +74,14 @@ Tarayıcılar kamerayı yalnızca **https** ya da `localhost` üzerinde açar. S
 | `Sentio:IndirmeKlasoru` | `indirmeler` | Buraya konan dosyalar ana sayfada "Bu sunucudan indir" olarak listelenir |
 | `Sentio:AgDuyurusu` | `true` | UDP 5758 yerel ağ duyurusu |
 | `Sentio:AcilistaTarayiciAc` | `true` | Windows'ta konsoldan açılınca paneli tarayıcıda açar |
+| `Sentio:DenemeHesaplari` | `false` | Herkese açık deneme: giriş ekranındaki "Deneme hesabıyla gir" her ziyaretçiye parolasız, geçici bir öğretmen hesabı açar. Yönetici hesabı oluşturulmadan çalışmaz |
+| `Sentio:DenemeSaklamaSaat` | `24` | Deneme hesabının dersleri ve bütün verileriyle silinmesine kadar geçen süre |
+| `Sentio:DenemeDersDakika` | `60` | Deneme hesabındaki canlı dersin kendiliğinden bittiği süre |
+| `Sentio:DenemeUstSiniri` | `100` | Aynı anda açık olabilecek en çok deneme hesabı; IP başına saatte 10 hesap açılabilir |
 
 Her ayar ortam değişkeniyle de verilebilir: `Sentio__VeriSaklamaGun=90`.
+
+Kuruluma özel ayarları `appsettings.json` yerine aynı klasördeki `appsettings.Production.json` dosyasına yazın: paket içeriği güncellemede üzerine açılsa da bu dosya korunur.
 
 ## 5. İstemciler
 

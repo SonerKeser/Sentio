@@ -1,7 +1,9 @@
 using System.Security.Claims;
+using System.Security.Cryptography;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Sentio.Sunucu.Canli;
 using Sentio.Sunucu.Guvenlik;
 using Sentio.Sunucu.Hizmetler;
@@ -18,21 +20,47 @@ public static class HesapUclari
     {
         var hesap = app.MapGroup("/api/hesap").WithTags("Hesap");
 
-        hesap.MapGet("/durum", async (ClaimsPrincipal kullanici, SentioVeritabani db) =>
+        hesap.MapGet("/durum", async (ClaimsPrincipal kullanici, SentioVeritabani db, IOptions<SentioAyarlari> ayarlar) =>
         {
-            var kurulumGerekli = !await db.Ogretmenler.AnyAsync();
+            var kurulumGerekli = !await db.Ogretmenler.AnyAsync(o => !o.Deneme);
             OgretmenBilgisi? ogretmen = null;
             if (kullanici.Identity?.IsAuthenticated == true && kullanici.Identity.AuthenticationType == Yetki.CerezSemasi)
             {
                 var o = await db.Ogretmenler.FindAsync(kullanici.OgretmenId());
                 if (o is not null) ogretmen = Bilgi(o);
             }
-            return new HesapDurumu(kurulumGerekli, ogretmen, Surum.Metin);
+            var a = ayarlar.Value;
+            var deneme = a.DenemeHesaplari && !kurulumGerekli ? new DenemeBilgisi(a.DenemeSaklamaSaat, a.DenemeDersDakika) : null;
+            return new HesapDurumu(kurulumGerekli, ogretmen, Surum.Metin, deneme);
         });
+
+        // Herkese açık deneme: her ziyaretçiye parolasız, geçici bir öğretmen hesabı açılır. Hesap yalnız bu
+        // tarayıcının oturum çereziyle kullanılır; DenemeTemizleyici süresi dolunca derslerle birlikte siler.
+        hesap.MapPost("/deneme", async (HttpContext http, SentioVeritabani db, IOptions<SentioAyarlari> ayarlar, TimeProvider saat) =>
+        {
+            var a = ayarlar.Value;
+            if (!a.DenemeHesaplari || !await db.Ogretmenler.AnyAsync(o => !o.Deneme)) return Results.NotFound();
+            if (await db.Ogretmenler.CountAsync(o => o.Deneme) >= a.DenemeUstSiniri)
+            {
+                return Hata.Yanit("Şu an çok sayıda deneme hesabı açık. Biraz sonra yeniden deneyin.", StatusCodes.Status429TooManyRequests);
+            }
+            var ogretmen = new Ogretmen
+            {
+                KullaniciAdi = "deneme-" + Convert.ToHexString(RandomNumberGenerator.GetBytes(5)).ToLowerInvariant(),
+                AdSoyad = "Deneme Öğretmen",
+                Deneme = true,
+                OlusturmaZamani = saat.GetUtcNow().UtcDateTime,
+            };
+            ogretmen.ParolaOzeti = Ozetleyici.HashPassword(ogretmen, Yetki.JetonUret());
+            db.Ogretmenler.Add(ogretmen);
+            await db.SaveChangesAsync();
+            await OturumAcAsync(http, ogretmen);
+            return Results.Ok(Bilgi(ogretmen));
+        }).RequireRateLimiting(HizSiniri.Deneme);
 
         hesap.MapPost("/kurulum", async (KurulumIstegi istek, HttpContext http, SentioVeritabani db) =>
         {
-            if (await db.Ogretmenler.AnyAsync()) return Hata.Yanit("Kurulum zaten tamamlanmış.", StatusCodes.Status409Conflict);
+            if (await db.Ogretmenler.AnyAsync(o => !o.Deneme)) return Hata.Yanit("Kurulum zaten tamamlanmış.", StatusCodes.Status409Conflict);
             if (Dogrula(istek.KullaniciAdi, istek.AdSoyad, istek.Parola) is { } hata) return Hata.Yanit(hata);
 
             var ogretmen = new Ogretmen { KullaniciAdi = istek.KullaniciAdi.Trim(), AdSoyad = Metin.Ad(istek.AdSoyad, 128), Yonetici = true };
@@ -65,6 +93,7 @@ public static class HesapUclari
         {
             var ogretmen = await db.Ogretmenler.FindAsync(kullanici.OgretmenId());
             if (ogretmen is null) return Results.Unauthorized();
+            if (ogretmen.Deneme) return Hata.Yanit("Deneme hesabının parolası yoktur.", StatusCodes.Status403Forbidden);
             if (Ozetleyici.VerifyHashedPassword(ogretmen, ogretmen.ParolaOzeti, istek.Mevcut ?? "") == PasswordVerificationResult.Failed)
             {
                 return Hata.Yanit("Mevcut parola hatalı.");
@@ -78,7 +107,7 @@ public static class HesapUclari
         var ogretmenler = app.MapGroup("/api/ogretmenler").WithTags("Öğretmenler").RequireAuthorization(Yetki.Yonetici);
 
         ogretmenler.MapGet("/", async (SentioVeritabani db) =>
-            (await db.Ogretmenler.OrderBy(o => o.AdSoyad).ToListAsync()).Select(Bilgi));
+            (await db.Ogretmenler.Where(o => !o.Deneme).OrderBy(o => o.AdSoyad).ToListAsync()).Select(Bilgi));
 
         ogretmenler.MapPost("/", async (OgretmenEklemeIstegi istek, SentioVeritabani db) =>
         {
@@ -127,5 +156,5 @@ public static class HesapUclari
         await http.SignInAsync(Yetki.CerezSemasi, new ClaimsPrincipal(kimlik), new AuthenticationProperties { IsPersistent = true });
     }
 
-    private static OgretmenBilgisi Bilgi(Ogretmen o) => new(o.Id, o.KullaniciAdi, o.AdSoyad, o.Yonetici);
+    private static OgretmenBilgisi Bilgi(Ogretmen o) => new(o.Id, o.KullaniciAdi, o.AdSoyad, o.Yonetici, o.Deneme);
 }

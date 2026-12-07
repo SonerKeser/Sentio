@@ -10,6 +10,9 @@ public sealed class Ogretmen
     public string ParolaOzeti { get; set; } = "";
     public bool Yonetici { get; set; }
     public DateTime OlusturmaZamani { get; set; } = DateTime.UtcNow;
+
+    /// <summary>Herkese açık denemede ziyaretçiye açılan geçici hesap; parolası yoktur, süresi dolunca verileriyle silinir.</summary>
+    public bool Deneme { get; set; }
 }
 
 public enum OturumDurumu : byte

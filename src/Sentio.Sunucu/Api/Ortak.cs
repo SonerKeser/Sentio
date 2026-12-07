@@ -13,6 +13,7 @@ public static class HizSiniri
 {
     public const string Giris = "giris";
     public const string Katilim = "katilim";
+    public const string Deneme = "deneme";
 }
 
 public static class Surum

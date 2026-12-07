@@ -11,7 +11,7 @@ export default function AyarlarSayfasi() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-8 px-4 py-8 sm:px-8">
       <h1 className="text-4xl font-bold sm:text-5xl">Ayarlar</h1>
-      <ParolaBolumu />
+      {!ogretmen.deneme && <ParolaBolumu />}
       {ogretmen.yonetici && <SunucuBolumu />}
       {ogretmen.yonetici && <OgretmenBolumu />}
       <section className="yuzey p-6">

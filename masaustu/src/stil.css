@@ -61,6 +61,8 @@ button, input { font: inherit; color: inherit; }
 .birincil:disabled { opacity: 0.5; cursor: default; }
 .hata { color: var(--ofke); min-height: 1.5em; margin: 0; }
 .alt { color: var(--silik); font-size: 13px; }
+.alt .baglanti-dugmesi { background: none; border: 0; padding: 0; color: var(--gunes); font: inherit; font-weight: 600; cursor: pointer; }
+.alt .baglanti-dugmesi:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Pencere seçici */
 .secici { padding: 20px; display: flex; flex-direction: column; gap: 16px; height: 100vh; }

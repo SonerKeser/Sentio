@@ -3,7 +3,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 // Sunucudan yüklenen Sentio arayüzü bu dört işlevi görür.
 const kopru = {
-  surum: '1.2.0',
+  surum: '1.3.0',
   durtme: (bilgi) => ipcRenderer.send('masaustu:durtme', { baslik: String(bilgi?.baslik ?? ''), metin: String(bilgi?.metin ?? '') }),
   durum: (bilgi) => ipcRenderer.send('masaustu:durum', { metin: String(bilgi?.metin ?? ''), aktif: !!bilgi?.aktif }),
   sunucuDegistir: () => ipcRenderer.send('masaustu:sunucu-degistir'),

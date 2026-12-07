@@ -14,8 +14,11 @@ using Sentio.Sunucu.Veri;
 
 namespace Sentio.Sunucu.Testleri;
 
-public sealed class SentioFabrikasi : WebApplicationFactory<Program>
+public class SentioFabrikasi : WebApplicationFactory<Program>
 {
+    /// <summary>Türetilen düzeneklerin eklediği ayarlar.</summary>
+    protected virtual IEnumerable<(string Anahtar, string Deger)> EkAyarlar => [];
+
     private readonly string _klasor = Path.Combine(Path.GetTempPath(), "sentio-test-" + Guid.NewGuid().ToString("N"));
 
     public FakeTimeProvider Saat { get; } = new(DateTimeOffset.UtcNow);
@@ -27,6 +30,7 @@ public sealed class SentioFabrikasi : WebApplicationFactory<Program>
         builder.UseSetting("Sentio:IndirmeKlasoru", Path.Combine(_klasor, "indirmeler"));
         builder.UseSetting("Sentio:AcilistaTarayiciAc", "false");
         builder.UseSetting("Sentio:AgDuyurusu", "false");
+        foreach (var (anahtar, deger) in EkAyarlar) builder.UseSetting(anahtar, deger);
         builder.ConfigureServices(s =>
         {
             s.RemoveAll<TimeProvider>();

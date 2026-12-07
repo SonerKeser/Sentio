@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sentio · Gizlilik politikası</title>
+    <meta name="description" content="Sentio masaüstü uygulaması, web istemcisi ve deneme sunucusunun gizlilik politikası." />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <style>
+      :root {
+        --gece: #1a1535;
+        --gece-2: #211b44;
+        --cizgi: #3a3270;
+        --metin: #f1eeff;
+        --soluk: #c4bfe6;
+        --silik: #8d86bd;
+        --gunes: #ffc94a;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--gece);
+        color: var(--soluk);
+        font: 17px/1.7 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      }
+      main { max-width: 46rem; margin: 0 auto; padding: 56px 20px 80px; }
+      a { color: var(--gunes); }
+      h1, h2 { color: var(--metin); line-height: 1.2; }
+      h1 { font-size: clamp(2rem, 6vw, 2.8rem); margin: 0 0 8px; }
+      h2 { font-size: 1.3rem; margin: 40px 0 8px; }
+      .tarih { color: var(--silik); margin: 0 0 32px; }
+      .ozet { border: 1px solid var(--cizgi); background: var(--gece-2); border-radius: 18px; padding: 18px 22px; }
+      .ozet p { margin: 0; }
+      ul { padding-left: 1.2em; }
+      li { margin: 4px 0; }
+      strong { color: var(--metin); }
+      footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--cizgi); color: var(--silik); font-size: 15px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Gizlilik politikası</h1>
+      <p class="tarih">Son güncelleme: 7 Aralık 2026</p>
+
+      <div class="ozet">
+        <p>
+          <strong>Kısaca:</strong> kamera görüntünüz cihazınızdan hiçbir zaman çıkmaz. Sentio yüz ifadesini cihazınızda çözümler ve öğretmene yalnızca sayılar
+          gönderir. Sentio Masaüstü uygulaması kendisi hiçbir kişisel veri toplamaz.
+        </p>
+      </div>
+
+      <h2>Kapsam</h2>
+      <p>
+        Bu politika Sentio Masaüstü uygulamasını (Microsoft Store sürümü dahil), Sentio web istemcisini ve geliştiricinin işlettiği deneme sunucusunu
+        (<a href="https://sentio.vowtech.com.tr">sentio.vowtech.com.tr</a>) kapsar. Sentio açık kaynaklıdır; okullar ve öğretmenler sunucuyu kendi
+        bilgisayarlarına kurar. Kendi kurduğunuz bir sunucuda veriler yalnızca o sunucuda tutulur. Veri sorumlusu sunucuyu işleten kurumdur; geliştiricinin
+        bu verilere erişimi yoktur.
+      </p>
+
+      <h2>Kamera ve yüz ifadesi</h2>
+      <ul>
+        <li>Kamera yalnızca öğrenci açık rıza ekranını onayladıktan sonra açılır ve öğrenci istediği an duraklatabilir.</li>
+        <li>Görüntü cihazda, tarayıcının ya da uygulamanın içinde işlenir. Kaydedilmez, hiçbir sunucuya gönderilmez.</li>
+        <li>
+          Sunucuya saniyede bir yalnızca şu sayılar gider: yedi ifade sınıfının olasılığı, dikkat tahmini, göz açıklığı ve yüzün görünüp görünmediği. Yüz tanıma
+          yapılmaz; öğrencinin kimliği derse girerken yazdığı addan gelir.
+        </li>
+        <li>Mikrofon hiçbir zaman kullanılmaz.</li>
+      </ul>
+
+      <h2>Sentio Masaüstü uygulaması</h2>
+      <ul>
+        <li>Seçtiğiniz sunucunun adresini ve rolünüzü (öğrenci ya da öğretmen) yalnızca bilgisayarınızda saklar.</li>
+        <li>Yerel ağdaki Sentio sunucularını bulmak için ağdaki duyuruları dinler; dışarıya bir şey göndermez.</li>
+        <li>Store dışındaki sürümler yeni sürüm olup olmadığını GitHub'dan denetler. Bu sırada kişisel veri gönderilmez.</li>
+        <li>Analiz, reklam ya da izleme hizmeti içermez.</li>
+      </ul>
+
+      <h2>Sunucuda tutulan veriler</h2>
+      <ul>
+        <li>Öğretmen hesabı: kullanıcı adı, ad soyad ve parolanın tek yönlü özeti.</li>
+        <li>Ders: başlık, sınıf adı, katılımcıların yazdığı adlar, saniyelik ölçüm sayıları, uyarılar, yoklama yanıtları ve öğrencilerin beyanları.</li>
+        <li>Oturum çerezi: öğretmenin girişte kalması için. Tarayıcıda ayrıca birkaç tercih (ör. önizleme görünürlüğü) saklanır.</li>
+        <li>Öğrenci dersten ayrılırken "verilerimi sil" seçeneğiyle o dersteki verilerini sildirebilir.</li>
+        <li>Biten dersler sunucu ayarındaki süre dolunca (varsayılan 180 gün) kendiliğinden silinir.</li>
+      </ul>
+
+      <h2>Deneme sunucusu</h2>
+      <ul>
+        <li>
+          sentio.vowtech.com.tr, Sentio'yu denemek isteyenler için geliştirici tarafından Türkiye'deki bir sunucuda işletilir. Gerçek dersler için kullanılmamalıdır.
+        </li>
+        <li>"Deneme hesabıyla gir" düğmesi size özel, parolasız ve geçici bir öğretmen hesabı açar.</li>
+        <li>Deneme hesabı, dersleri ve dersteki bütün veriler 24 saat içinde kendiliğinden silinir. Canlı dersler 60 dakika sonra kendiliğinden biter.</li>
+        <li>Sunucu, kötüye kullanımı önlemek için erişim günlüklerinde IP adresini ve istek bilgisini sınırlı bir süre tutar.</li>
+      </ul>
+
+      <h2>Üçüncü taraflar</h2>
+      <p>
+        Sentio hiçbir veriyi üçüncü taraflarla paylaşmaz ya da satmaz. Analiz modelleri de bağlandığınız Sentio sunucusundan yüklenir; dış bir hizmete
+        bağlanılmaz.
+      </p>
+
+      <h2>Çocuklar</h2>
+      <p>
+        Sentio okullarda kullanılabilir. Reşit olmayan öğrenciler için veli onayı almak, sunucuyu işleten kurumun sorumluluğundadır. Sentio bir değerlendirme ya
+        da notlandırma aracı değildir.
+      </p>
+
+      <h2>Haklarınız ve iletişim</h2>
+      <p>
+        Kendi kurumunuzun sunucusundaki verilerle ilgili talepleriniz için o kuruma başvurun. Deneme sunucusu ve bu politika hakkındaki sorularınızı
+        <a href="https://github.com/SonerKeser/Sentio/issues">GitHub üzerinden</a> iletebilirsiniz. Ayrıntılı açıklama:
+        <a href="https://github.com/SonerKeser/Sentio/blob/main/docs/GIZLILIK.md">Gizlilik, etik ve mevzuat</a>.
+      </p>
+
+      <footer>Sentio · Soner Keser · <a href="https://github.com/SonerKeser/Sentio">github.com/SonerKeser/Sentio</a></footer>
+    </main>
+  </body>
+</html>

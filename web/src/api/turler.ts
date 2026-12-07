@@ -21,12 +21,21 @@ export interface OgretmenBilgisi {
   kullaniciAdi: string;
   adSoyad: string;
   yonetici: boolean;
+  /** Herkese açık denemede açılan geçici hesap. */
+  deneme: boolean;
+}
+
+/** Sunucu herkese açık deneme hesabı veriyorsa sınırları. */
+export interface DenemeBilgisi {
+  saklamaSaat: number;
+  dersDakika: number;
 }
 
 export interface HesapDurumu {
   kurulumGerekli: boolean;
   ogretmen: OgretmenBilgisi | null;
   surum: string;
+  deneme: DenemeBilgisi | null;
 }
 
 export interface OturumAyarlari {

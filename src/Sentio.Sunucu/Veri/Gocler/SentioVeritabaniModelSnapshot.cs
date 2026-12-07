@@ -158,6 +158,9 @@ namespace Sentio.Sunucu.Veri.Gocler
                         .HasMaxLength(128)
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("Deneme")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("KullaniciAdi")
                         .IsRequired()
                         .HasMaxLength(64)

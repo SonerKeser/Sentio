@@ -1,9 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router';
+import { NavLink, Outlet, useNavigate, useSearchParams } from 'react-router';
 import { motion } from 'motion/react';
-import { ChartLine, LayoutGrid, LogOut, Settings } from 'lucide-react';
+import { ChartLine, Hourglass, LayoutGrid, LogOut, Settings } from 'lucide-react';
 import { api } from '../../api/istemci';
-import type { HesapDurumu, OgretmenBilgisi } from '../../api/turler';
+import type { DenemeBilgisi, HesapDurumu, OgretmenBilgisi } from '../../api/turler';
 import { Maskot } from '../../bilesenler/Maskot';
 import { Logo, LogoIsareti } from '../../bilesenler/marka';
 import { Alan, Donen, Dugme, sinif } from '../../bilesenler/ui';
@@ -41,7 +41,7 @@ export default function PanelKabugu() {
         <Donen boyut={28} />
       </div>
     );
-  if (!durum.ogretmen) return <GirisEkrani kurulum={durum.kurulumGerekli} tamam={yenile} />;
+  if (!durum.ogretmen) return <GirisEkrani kurulum={durum.kurulumGerekli} deneme={durum.deneme} tamam={yenile} />;
 
   return (
     <Baglam.Provider value={{ ogretmen: durum.ogretmen, surum: durum.surum }}>
@@ -70,6 +70,15 @@ export default function PanelKabugu() {
           </div>
         </nav>
         <div className="min-w-0 flex-1">
+          {durum.ogretmen.deneme && durum.deneme && (
+            <p className="yazdirma-gizle flex items-center gap-2 border-b border-gunes/25 bg-gunes/[0.07] px-4 py-2 text-sm text-soluk sm:px-8">
+              <Hourglass size={15} className="shrink-0 text-gunes" />
+              <span>
+                Deneme hesabı: dersleriniz ve verileriniz {durum.deneme.saklamaSaat} saat sonra silinir, canlı dersler {durum.deneme.dersDakika} dakika sonra
+                kendiliğinden biter.
+              </span>
+            </p>
+          )}
           <Outlet />
         </div>
       </div>
@@ -96,12 +105,41 @@ function RayBag({ to, simge, etiket, end }: { to: string; simge: React.ReactNode
   );
 }
 
-function GirisEkrani({ kurulum, tamam }: { kurulum: boolean; tamam: () => void }) {
+function GirisEkrani({ kurulum, deneme, tamam }: { kurulum: boolean; deneme: DenemeBilgisi | null; tamam: () => void }) {
   const [kullaniciAdi, setKullaniciAdi] = useState('');
   const [adSoyad, setAdSoyad] = useState('');
   const [parola, setParola] = useState('');
   const [hata, setHata] = useState<string | null>(null);
   const [bekliyor, setBekliyor] = useState(false);
+  const [denemeBekliyor, setDenemeBekliyor] = useState(false);
+  // Tanıtım sayfasındaki "Canlı dene" bağlantısı ?deneme ile gelir; o zaman deneme öne çıkar.
+  const denemeOnde = useSearchParams()[0].has('deneme');
+
+  const denemeAc = async () => {
+    setHata(null);
+    setDenemeBekliyor(true);
+    try {
+      await api('/api/hesap/deneme', { method: 'POST' });
+      tamam();
+    } catch (e) {
+      setHata(e instanceof Error ? e.message : String(e));
+    } finally {
+      setDenemeBekliyor(false);
+    }
+  };
+
+  const denemeKarti = deneme && !kurulum && (
+    <div className={sinif('flex w-full max-w-sm flex-col gap-3 rounded-kart border p-5', denemeOnde ? 'mb-8 border-gunes/50 bg-gunes/[0.06]' : 'mt-10 border-cizgi/70')}>
+      <h2 className="text-xl font-semibold">Sentio’yu deneyin</h2>
+      <p className="text-sm leading-relaxed text-soluk">
+        Size özel geçici bir öğretmen hesabı açılır. Bir ders başlatıp Sanal sınıfla öğrenci eklemeden deneyebilir ya da ders kodunu başka bir cihazdan girerek
+        öğrenci olarak katılabilirsiniz. Hesap ve bütün verileri {deneme.saklamaSaat} saat sonra silinir.
+      </p>
+      <Dugme tur={denemeOnde ? 'birincil' : 'ikincil'} boyut={denemeOnde ? 'buyuk' : 'orta'} onClick={denemeAc} yukleniyor={denemeBekliyor}>
+        Deneme hesabıyla gir
+      </Dugme>
+    </div>
+  );
 
   const gonder = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -140,6 +178,7 @@ function GirisEkrani({ kurulum, tamam }: { kurulum: boolean; tamam: () => void }
         <div className="mb-10 lg:hidden">
           <Logo />
         </div>
+        {denemeOnde && denemeKarti}
         <form onSubmit={gonder} className="flex w-full max-w-sm flex-col gap-5">
           <div>
             <h1 className="text-4xl font-bold">{kurulum ? 'Sentio’yu kuralım' : 'Öğretmen girişi'}</h1>
@@ -163,6 +202,7 @@ function GirisEkrani({ kurulum, tamam }: { kurulum: boolean; tamam: () => void }
             {kurulum ? 'Hesabı oluştur' : 'Giriş yap'}
           </Dugme>
         </form>
+        {!denemeOnde && denemeKarti}
       </section>
     </main>
   );

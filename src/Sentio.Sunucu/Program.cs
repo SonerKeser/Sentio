@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
@@ -57,7 +58,13 @@ builder.Services.AddSingleton<EtkilesimYoneticisi>();
 builder.Services.AddSingleton<OturumYoneticisi>();
 builder.Services.AddHostedService<CanliYayinci>();
 builder.Services.AddHostedService<VeriTemizleyici>();
+builder.Services.AddSingleton<DenemeTemizleyici>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<DenemeTemizleyici>());
 builder.Services.AddHostedService<AgDuyurucu>();
+
+// Ters vekil (Caddy, nginx, IIS) arkasında gerçek istemci adresi ve https bilgisi başlıklardan alınır; hız sınırları
+// istemci başına işler, çerezler güvenli bayrağını alır. Varsayılan olarak yalnız aynı makinedeki vekile güvenilir.
+builder.Services.Configure<ForwardedHeadersOptions>(o => o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);
 builder.Services.AddScoped<RaporOlusturucu>();
 builder.Services.AddScoped<IstatistikHesaplayici>();
 
@@ -100,6 +107,9 @@ builder.Services.AddRateLimiter(o =>
     o.AddPolicy(HizSiniri.Katilim, h => RateLimitPartition.GetFixedWindowLimiter(
         h.Connection.RemoteIpAddress?.ToString() ?? "?",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 150, Window = TimeSpan.FromMinutes(1) }));
+    o.AddPolicy(HizSiniri.Deneme, h => RateLimitPartition.GetFixedWindowLimiter(
+        h.Connection.RemoteIpAddress?.ToString() ?? "?",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromHours(1) }));
 });
 
 var enumDonusturucu = new JsonStringEnumConverter(JsonNamingPolicy.CamelCase);
@@ -123,6 +133,7 @@ await using (var kapsam = app.Services.CreateAsyncScope())
     await app.Services.GetRequiredService<CanliOturumDeposu>().YukleAsync(db, CancellationToken.None);
 }
 
+app.UseForwardedHeaders();
 app.UseExceptionHandler();
 app.Use(async (http, sonraki) =>
 {

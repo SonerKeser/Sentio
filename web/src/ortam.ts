@@ -4,6 +4,8 @@ declare const __SURUM__: string;
 export const TANITIM_MODU = import.meta.env.MODE === 'tanitim';
 export const SURUM = __SURUM__;
 export const DEPO = 'https://github.com/SonerKeser/Sentio';
+/** Herkese açık deneme sunucusu; tanıtım sayfasındaki "Canlı dene" buraya gider. */
+export const DENEME_ADRESI = 'https://sentio.vowtech.com.tr/panel?deneme';
 
 /** Masaüstü istemcisinin (Electron) ön yükleme betiğiyle sayfaya açtığı köprü. */
 export interface MasaustuKoprusu {

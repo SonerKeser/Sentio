@@ -1,7 +1,7 @@
 {
   "name": "sentio-masaustu",
   "productName": "Sentio",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Sentio masaüstü istemcisi: öğrenci ve öğretmen bilgisayarları için",
   "author": "Soner Keser",
   "license": "MIT",
@@ -12,6 +12,7 @@
     "simge": "node betikler/simge-uret.mjs",
     "paketle": "electron-builder --win --x64 --publish never",
     "paketle:linux": "electron-builder --linux --publish never",
+    "paketle:magaza": "electron-builder --win appx --x64 --publish never",
     "paketle:mac": "electron-builder --mac --publish never"
   },
   "dependencies": {
@@ -63,6 +64,26 @@
     },
     "portable": {
       "artifactName": "Sentio-Masaustu-Tasinabilir.exe"
+    },
+    "appx": {
+      "identityName": "SonerKeser.Sentio",
+      "publisher": "CN=SonerKeser",
+      "publisherDisplayName": "Soner Keser",
+      "applicationId": "Sentio",
+      "displayName": "Sentio",
+      "backgroundColor": "#1A1535",
+      "languages": [
+        "tr-TR"
+      ],
+      "capabilities": [
+        "runFullTrust",
+        "internetClient",
+        "privateNetworkClientServer",
+        "webcam"
+      ],
+      "minVersion": "10.0.17763.0",
+      "maxVersionTested": "10.0.26100.0",
+      "artifactName": "Sentio-Masaustu-Magaza.appx"
     },
     "toolsets": {
       "appimage": "1.0.3"

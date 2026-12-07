@@ -44,6 +44,16 @@ function adresNormallestir(girdi) {
   }
 }
 
+/** Yazılan adres için denenecek kökler: şemasız bir alan adında (ör. sentio.okul.edu.tr) önce https denenir. */
+function adayKokler(girdi) {
+  const metin = String(girdi || '').trim();
+  const http = adresNormallestir(metin);
+  if (!http || /^https?:\/\//i.test(metin)) return http ? [http] : [];
+  const { hostname, port } = new URL(http);
+  const yerelAdres = hostname === 'localhost' || !hostname.includes('.') || /^[\d.]+$/.test(hostname);
+  return port || yerelAdres ? [http] : [adresNormallestir(`https://${metin}`), http];
+}
+
 let ayarlar = ayarlariOku();
 
 // Tarayıcılar kamerayı yalnızca güvenli bağlamda açar. Okul ağlarında sunucu çoğu zaman düz http ile
@@ -247,19 +257,23 @@ function ipcKaydet() {
 
   ipcMain.handle('sunucu:dene', async (olay, girdi) => {
     if (!yereldenMi(olay)) return { tamam: false };
-    const koken = adresNormallestir(girdi);
-    if (!koken) return { tamam: false, hata: 'Adres anlaşılamadı. Ör. 192.168.1.20:5757' };
-    try {
-      const denetleyici = new AbortController();
-      const zaman = setTimeout(() => denetleyici.abort(), 5000);
-      const yanit = await net.fetch(`${koken}/saglik`, { signal: denetleyici.signal });
-      clearTimeout(zaman);
-      const govde = await yanit.json();
-      if (!sentioSunucusuMu(govde?.ad)) return { tamam: false, hata: 'Bu adreste bir Sentio sunucusu yok.' };
-      return { tamam: true, koken, surum: govde.surum };
-    } catch {
-      return { tamam: false, hata: 'Sunucuya ulaşılamadı. Adresi ve aynı ağda olduğunuzu kontrol edin.' };
+    const adaylar = adayKokler(girdi);
+    if (adaylar.length === 0) return { tamam: false, hata: 'Adres anlaşılamadı. Ör. 192.168.1.20:5757' };
+    for (const koken of adaylar) {
+      try {
+        const denetleyici = new AbortController();
+        const zaman = setTimeout(() => denetleyici.abort(), 5000);
+        const yanit = await net.fetch(`${koken}/saglik`, { signal: denetleyici.signal });
+        clearTimeout(zaman);
+        const govde = await yanit.json();
+        if (!sentioSunucusuMu(govde?.ad)) return { tamam: false, hata: 'Bu adreste bir Sentio sunucusu yok.' };
+        // Sunucu yönlendirdiyse (ör. http → https) asıl adres kaydedilir; izinler ve güvenli köken ona göre verilir.
+        return { tamam: true, koken: new URL(yanit.url).origin, surum: govde.surum };
+      } catch {
+        /* sıradaki aday */
+      }
     }
+    return { tamam: false, hata: 'Sunucuya ulaşılamadı. Adresi ve aynı ağda olduğunuzu kontrol edin.' };
   });
 
   ipcMain.handle('sunucu:baglan', (olay, { koken, rol }) => {
@@ -362,7 +376,8 @@ function sunuculariDinle() {
 async function guncellemeleriDenetle() {
   // Windows kurulum sürümü ve Linux AppImage GitHub sürümlerinden kendini günceller. Taşınabilir sürüm
   // güncelleyemez; macOS'ta kendini güncelleme Apple imzası ister, yeni sürüm indirme sayfasından alınır.
-  if (!app.isPackaged || process.env.PORTABLE_EXECUTABLE_DIR || MAC) return;
+  // Microsoft Store sürümünü Store günceller.
+  if (!app.isPackaged || process.env.PORTABLE_EXECUTABLE_DIR || MAC || process.windowsStore) return;
   if (process.platform === 'linux' && !process.env.APPIMAGE) return;
   try {
     const { autoUpdater } = require('electron-updater');
@@ -381,7 +396,8 @@ app.on('window-all-closed', () => app.quit());
 
 app.whenReady().then(() => {
   // Uygulama kimliği eski addan kalır: değişseydi kurulu Sezgi 1.x uygulamaları yerinde güncellenemezdi.
-  app.setAppUserModelId('com.sonerkeser.sezgi');
+  // Store paketinde kimliği paket verir; başkası atanırsa bildirimler görünmez.
+  if (!process.windowsStore) app.setAppUserModelId('com.sonerkeser.sezgi');
   Menu.setApplicationMenu(MAC ? macMenusu() : null);
   izinleriAyarla();
   ipcKaydet();

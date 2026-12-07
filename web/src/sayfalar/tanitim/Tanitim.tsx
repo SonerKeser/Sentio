@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowDown, Camera, ChartLine, CircleHelp, Coffee, Cpu, Flag, Hand, LayoutDashboard, MonitorPlay, Server, Snail } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Camera, ChartLine, CircleHelp, Coffee, Cpu, Flag, Hand, LayoutDashboard, MonitorPlay, Server, Snail } from 'lucide-react';
 import { DUYGU, DUYGULAR, type Duygu } from '../../alan/duygular';
 import { Maskot } from '../../bilesenler/Maskot';
 import { GithubSimgesi, Logo } from '../../bilesenler/marka';
 import { sinif } from '../../bilesenler/ui';
-import { DEPO, SURUM, TANITIM_MODU } from '../../ortam';
+import { DENEME_ADRESI, DEPO, SURUM, TANITIM_MODU } from '../../ortam';
 import { CanliSinif } from './CanliSinif';
 import { Indirmeler } from './Indirmeler';
 
@@ -95,9 +95,14 @@ function Kahraman() {
             Sunucuyu indir
           </a>
           {TANITIM_MODU ? (
-            <a href="#gizlilik" className="inline-flex h-13 items-center gap-2 rounded-pill border border-cizgi px-6 text-base font-semibold hover:bg-gece-2">
-              Nasıl çalıştığını gör <ArrowDown size={18} />
-            </a>
+            <>
+              <a href={DENEME_ADRESI} className="inline-flex h-13 items-center gap-2 rounded-pill border border-cizgi px-6 text-base font-semibold hover:bg-gece-2">
+                Canlı dene <ArrowUpRight size={18} />
+              </a>
+              <a href="#gizlilik" className="inline-flex h-13 items-center gap-2 rounded-pill px-4 text-base font-semibold text-soluk hover:text-metin">
+                Nasıl çalışır <ArrowDown size={18} />
+              </a>
+            </>
           ) : (
             <Link to="/panel" className="inline-flex h-13 items-center gap-2 rounded-pill border border-cizgi px-6 text-base font-semibold hover:bg-gece-2">
               Paneli aç
@@ -436,6 +441,9 @@ function Alt() {
       <span>© 2026 Soner Keser</span>
       <span>MIT lisansı</span>
       <span>Sürüm {SURUM}</span>
+      <a href={`${import.meta.env.BASE_URL}gizlilik.html`} className="hover:text-metin">
+        Gizlilik politikası
+      </a>
       <a href={DEPO} target="_blank" rel="noreferrer" className="ml-auto inline-flex items-center gap-1.5 hover:text-metin">
         <GithubSimgesi boyut={16} /> GitHub
       </a>

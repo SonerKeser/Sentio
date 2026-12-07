@@ -5,9 +5,12 @@ namespace Sentio.Sunucu;
 
 // İstemcilerle paylaşılan veri sözleşmeleri. Web istemcisindeki web/src/api/turler.ts ile birebir eşleşir.
 
-public sealed record OgretmenBilgisi(Guid Id, string KullaniciAdi, string AdSoyad, bool Yonetici);
+public sealed record OgretmenBilgisi(Guid Id, string KullaniciAdi, string AdSoyad, bool Yonetici, bool Deneme = false);
 
-public sealed record HesapDurumu(bool KurulumGerekli, OgretmenBilgisi? Ogretmen, string Surum);
+/// <summary>Sunucu herkese açık deneme hesabı veriyorsa sınırları.</summary>
+public sealed record DenemeBilgisi(int SaklamaSaat, int DersDakika);
+
+public sealed record HesapDurumu(bool KurulumGerekli, OgretmenBilgisi? Ogretmen, string Surum, DenemeBilgisi? Deneme = null);
 
 public sealed record KurulumIstegi(string KullaniciAdi, string AdSoyad, string Parola);
 

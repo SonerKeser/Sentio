@@ -2,6 +2,8 @@
 
 Sentio, öğrencilerin yüz ifadesini çözümleyen bir sistemdir. Bu, dikkatle ele alınması gereken bir iştir. Bu belge sistemin tasarımdaki güvencelerini ve kurumların kullanmadan önce yapması gerekenleri özetler. Hukuki danışmanlık yerine geçmez.
 
+Uygulamanın kullanıcılara yönelik gizlilik politikası: [sonerkeser.github.io/Sentio/gizlilik.html](https://sonerkeser.github.io/Sentio/gizlilik.html). Aynı sayfa her Sentio sunucusunda `/gizlilik.html` adresinde de açılır.
+
 ## Tasarımdaki güvenceler
 
 | Güvence | Nasıl |
@@ -15,7 +17,7 @@ Sentio, öğrencilerin yüz ifadesini çözümleyen bir sistemdir. Bu, dikkatle 
 | Mola | Mola boyunca kameralar kapanır, hiçbir ölçüm işlenmez. |
 | Veri en aza indirme | Saklanan: ad, katılım zamanı, saniyelik 7 olasılık + dikkat + göz açıklığı + yüz var/yok, uyarılar. |
 | Anonim mod | Panelde ve raporlarda adlar yerine sıra numaraları. |
-| Saklama süresi | Biten dersler varsayılan 180 gün sonra kendiliğinden silinir; öğretmen bir dersi istediği an silebilir. Yedek dosyaları da kişisel veri içerir; güvenli saklayın. |
+| Saklama süresi | Biten dersler varsayılan 180 gün sonra kendiliğinden silinir; öğretmen bir dersi istediği an silebilir. Yedek dosyaları da kişisel veri içerir; güvenli saklayın. Deneme hesapları bütün verileriyle 24 saat sonra silinir. |
 | Yerinde barındırma | Veriler yalnızca kurumun kendi sunucusundadır; üçüncü taraf hizmet ya da analiz yoktur. |
 
 ## Bilimsel sınırlar

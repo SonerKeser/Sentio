@@ -21,4 +21,16 @@ public sealed class SentioAyarlari
 
     /// <summary>Windows'ta konsoldan çalıştırıldığında paneli varsayılan tarayıcıda açar.</summary>
     public bool AcilistaTarayiciAc { get; set; }
+
+    /// <summary>Herkese açık deneme: giriş ekranındaki düğme her ziyaretçiye geçici bir öğretmen hesabı açar.</summary>
+    public bool DenemeHesaplari { get; set; }
+
+    /// <summary>Deneme hesabının bütün verileriyle silinmesine kadar geçen süre (saat).</summary>
+    public int DenemeSaklamaSaat { get; set; } = 24;
+
+    /// <summary>Deneme hesabındaki canlı dersin kendiliğinden bittiği süre (dakika).</summary>
+    public int DenemeDersDakika { get; set; } = 60;
+
+    /// <summary>Aynı anda var olabilecek en çok deneme hesabı.</summary>
+    public int DenemeUstSiniri { get; set; } = 100;
 }

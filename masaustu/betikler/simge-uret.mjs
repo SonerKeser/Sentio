@@ -1,5 +1,5 @@
 // Uygulama ve sistem tepsisi simgelerini tek bir SVG'den üretir: node betikler/simge-uret.mjs
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { Resvg } from '@resvg/resvg-js';
 
 const svg = (arkaPlan) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
@@ -31,6 +31,15 @@ const sablon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <rect width="64" height="64" fill="#000" mask="url(#m)"/>
 </svg>`;
 
+// Microsoft Store (MSIX) karoları: yüz, saydam bir tuvalin ortasında. Karonun zemin rengini paket verir.
+const tuval = (genislik, yukseklik, yuzOrani) => {
+  const yuz = Math.min(genislik, yukseklik) * yuzOrani;
+  const ic = svg(false).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${genislik} ${yukseklik}">
+  <g transform="translate(${(genislik - yuz) / 2} ${(yukseklik - yuz) / 2}) scale(${yuz / 64})">${ic}</g>
+</svg>`;
+};
+
 const yaz = (dosya, kaynak, boyut) => {
   const png = new Resvg(kaynak, { fitTo: { mode: 'width', value: boyut } }).render().asPng();
   writeFileSync(new URL(`../simge/${dosya}`, import.meta.url), png);
@@ -42,3 +51,16 @@ yaz('tepsi.png', svg(false), 32);
 yaz('tepsi@2x.png', svg(false), 64);
 yaz('tepsiTemplate.png', sablon, 18);
 yaz('tepsiTemplate@2x.png', sablon, 36);
+
+mkdirSync(new URL('../simge/appx/', import.meta.url), { recursive: true });
+for (const olcek of [100, 200]) {
+  const k = olcek / 100;
+  yaz(`appx/StoreLogo.scale-${olcek}.png`, svg(true), 50 * k);
+  yaz(`appx/Square44x44Logo.scale-${olcek}.png`, tuval(44, 44, 0.8), 44 * k);
+  yaz(`appx/Square150x150Logo.scale-${olcek}.png`, tuval(150, 150, 0.5), 150 * k);
+  yaz(`appx/Wide310x150Logo.scale-${olcek}.png`, tuval(310, 150, 0.5), 310 * k);
+}
+// Görev çubuğu ve başlat listesi zeminsiz (unplated) simgeyi bu boyutlarda arar.
+for (const boyut of [16, 24, 32, 48, 256]) {
+  yaz(`appx/Square44x44Logo.targetsize-${boyut}_altform-unplated.png`, svg(false), boyut);
+}

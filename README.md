@@ -12,6 +12,7 @@
 
 <p align="center">
   <a href="https://sonerkeser.github.io/Sentio/">Tanıtım ve indirme sayfası</a> ·
+  <a href="https://sentio.vowtech.com.tr/panel?deneme">Canlı dene</a> ·
   <a href="https://github.com/SonerKeser/Sentio/releases/latest">Son sürüm</a> ·
   <a href="docs/KURULUM.md">Kurulum</a> ·
   <a href="docs/MIMARI.md">Mimari</a> ·
@@ -72,6 +73,8 @@ Bu proje, eski bir akademik denemenin ([EmotionDedect](docs/ESKI-SISTEM-ANALIZI.
 - **Canlı ve hareketli arayüz:** her öğrencinin ifadesini yansıtan animasyonlu maskot, duygu tayfıyla renklenen grafikler, karekodlu davet.
 
 ## Hızlı başlangıç
+
+Kurmadan denemek için [canlı deneme sunucusunda](https://sentio.vowtech.com.tr/panel?deneme) "Deneme hesabıyla gir" deyin: size özel, 24 saat sonra bütün verileriyle silinen geçici bir öğretmen hesabı açılır.
 
 1. **Sunucuyu indirin:** [Windows](https://github.com/SonerKeser/Sentio/releases/latest/download/Sentio-Sunucu-win-x64.zip) · [Linux x64](https://github.com/SonerKeser/Sentio/releases/latest/download/Sentio-Sunucu-linux-x64.tar.gz) · [Linux ARM64](https://github.com/SonerKeser/Sentio/releases/latest/download/Sentio-Sunucu-linux-arm64.tar.gz) · [Docker](docs/KURULUM.md#docker)
 2. `Sentio.Sunucu` dosyasını çalıştırın; `http://localhost:5757/panel` açılır. İlk yönetici hesabını oluşturun.

@@ -94,7 +94,7 @@ Electron 45. Arayüz sunucudan yüklenir; uygulama şunları ekler:
 - UDP 5758 duyurularıyla yerel ağdaki sunucuları bulma,
 - GitHub sürümlerinden kendini güncelleme (Windows kurulum sürümü ve Linux AppImage; macOS'ta kendini güncelleme Apple imzası gerektirdiğinden kapalıdır).
 
-Paketler Windows (NSIS kurulum ve taşınabilir), macOS (Apple Silicon ve Intel için ayrı dmg, ad-hoc imzalı) ve Linux (x64 AppImage) için `surum.yml` iş akışında üretilir ve yüklenmeden önce açılıp denenir. AppImage FUSE 2 gerektirmeyen yeni çalıştırıcıyla gelir; başlatıcı, kullanıcı ad alanlarının kısıtlandığı sistemlerde (Ubuntu 24.04) Chromium korumalı alanını kendisi kapatır, diğerlerinde açık bırakır.
+Paketler Windows (NSIS kurulum ve taşınabilir), macOS (Apple Silicon ve Intel için ayrı dmg, ad-hoc imzalı) ve Linux (x64 AppImage) için `surum.yml` iş akışında üretilir ve yüklenmeden önce açılıp denenir. Microsoft Store için imzasız MSIX paketi (`magaza`) aynı iş akışında üretilir, geçici bir sertifikayla imzalanmış kopyası kurulup açılarak denenir ve Partner Center'a elle yüklenir; Store sürümünde kendini güncelleme kapalıdır. AppImage FUSE 2 gerektirmeyen yeni çalıştırıcıyla gelir; başlatıcı, kullanıcı ad alanlarının kısıtlandığı sistemlerde (Ubuntu 24.04) Chromium korumalı alanını kendisi kapatır, diğerlerinde açık bırakır.
 
 Güvenlik: `contextIsolation`, `sandbox`, `nodeIntegration: false`; sayfaya yalnızca dört işlevlik dar bir köprü açılır; izinler (kamera, ekran paylaşımı) yalnızca seçilen sunucu kökenine verilir, mikrofon hiç istenmez; sunucu dışındaki bağlantılar varsayılan tarayıcıda açılır.
 
@@ -111,6 +111,10 @@ Duygu tahmini öğrencinin iç dünyasını bilemez; Sentio bunu öğrencinin a�
 | Mola | Planlanan bitişle saklanır; molada ölçümler işlenmez, sınıf kuralları çalışmaz, açık yoklama kapanır, kural sayaçları sıfırlanır. Süre dolunca moladan önceki bölüm sürer. |
 
 Sunucu ders sürerken yeniden başlarsa açık yoklama (yanıtlarıyla), bölümler, mola ve söz istekleri veritabanından geri yüklenir.
+
+## Herkese açık deneme
+
+`Sentio:DenemeHesaplari` açık bir sunucuda giriş ekranındaki "Deneme hesabıyla gir" düğmesi (`POST /api/hesap/deneme`) her ziyaretçiye parolasız, geçici bir öğretmen hesabı açar ve oturum çerezini verir. Ziyaretçiler birbirinin derslerini görmez. `DenemeTemizleyici` beş dakikada bir deneme hesaplarının canlı derslerini süre dolunca bitirir ve süresi dolan hesapları dersleri ve bütün ölçümleriyle (kaskad silme) kaldırır. Deneme hesapları yönetici listesinde görünmez, parola değiştiremez ve kurulumun yeniden açılmasına yol açmaz. Hesap açma IP başına saatte 10 ile ve toplam üst sınırla sınırlıdır.
 
 ## Dönem analitiği
 
